@@ -60,6 +60,13 @@ export const featuredArchiveIds = ['thai-origin', 'sports-product']
 
 export const projects = [
   {
+    id: 'chen-yan',
+    title: '陈雁 · 中科大教授谈控糖',
+    category: '人物访谈',
+    duration: '39:04',
+    film: 'film.m3u8',
+  },
+  {
     id: 'zojirushi',
     title: '象印炎舞电饭煲',
     category: 'TVC',

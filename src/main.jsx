@@ -266,6 +266,44 @@ function stillFile(project, index) {
 
 function ProjectFilm({ project, poster }) {
   const [failed, setFailed] = useState(false)
+  const video = useRef(null)
+  const source = media(`${project.id}/${project.film || 'film.mp4'}`)
+
+  useEffect(() => {
+    if (failed || !project.film?.endsWith('.m3u8')) return
+    const player = video.current
+    let disposed = false
+    let stream
+    if (player.canPlayType('application/vnd.apple.mpegurl')) {
+      player.src = source
+      player.play().catch(() => {})
+    } else {
+      import('hls.js/dist/hls.light.mjs').then(({ default: Hls }) => {
+        if (disposed) return
+        if (!Hls.isSupported()) {
+          setFailed(true)
+          return
+        }
+        stream = new Hls({ maxBufferLength: 30 })
+        stream.on(Hls.Events.ERROR, (_, data) => {
+          if (data.fatal) setFailed(true)
+        })
+        stream.on(Hls.Events.MANIFEST_PARSED, () => player.play().catch(() => {}))
+        stream.loadSource(source)
+        stream.attachMedia(player)
+      }).catch(() => {
+        if (!disposed) setFailed(true)
+      })
+    }
+    return () => {
+      disposed = true
+      stream?.destroy()
+      player.pause()
+      player.removeAttribute('src')
+      player.load()
+    }
+  }, [failed, project.film, source])
+
   return (
     <div className={`film-panel ${project.portrait ? 'film-portrait' : ''}`}>
       {failed ? (
@@ -274,7 +312,7 @@ function ProjectFilm({ project, poster }) {
           <button type="button" className="button button-outline" onClick={() => setFailed(false)}>重新播放 <Icon name="play" /></button>
         </div>
       ) : (
-        <video src={media(`${project.id}/film.mp4`)} poster={poster} controls autoPlay playsInline preload="metadata" onError={() => setFailed(true)} aria-label={`${project.title}成片`} />
+        <video ref={video} src={project.film?.endsWith('.m3u8') ? undefined : source} poster={poster} controls autoPlay playsInline preload="metadata" onError={() => setFailed(true)} aria-label={`${project.title}成片`} />
       )}
     </div>
   )
