@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { experience, featuredArchiveIds, media, metrics, projects, screening, strengths } from './content'
+import { experience, featuredProjectIds, media, metrics, projects, screening, strengths } from './content'
 import contact from './contact.json'
 import videoLibrary from './video-library.json'
 import ProfileCard from './ProfileCard'
@@ -17,10 +17,9 @@ const screeningItems = screening.map(({ id, frame, companion, detail, ...entry }
   detailImage: detail && media(`${id}/${detail}`),
   project: projects.find((project) => project.id === id),
 }))
-const carouselProjects = [
-  ...projects.filter(({ id }) => !screeningItems.some((item) => item.id === id)),
-  ...featuredArchiveIds.map((id) => videoLibrary.find((item) => item.id === id)),
-]
+const carouselProjects = featuredProjectIds.map((id) =>
+  projects.find((project) => project.id === id) || videoLibrary.find((project) => project.id === id),
+)
 const showcasedIds = new Set([...screeningItems, ...carouselProjects].map(({ id }) => id))
 const archiveItems = videoLibrary
   .filter(({ id }) => !showcasedIds.has(id))

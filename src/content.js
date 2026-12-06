@@ -56,7 +56,7 @@ export const screening = [
   },
 ]
 
-export const featuredArchiveIds = ['thai-origin', 'sports-product']
+export const featuredProjectIds = ['mbb', 'jia-bing', 'dream', 'thai-origin', 'chen-yan', 'sports-product']
 
 export const projects = [
   {
